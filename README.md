@@ -202,7 +202,7 @@ python sample.py \
 
 If you'd like to sample from a model you trained, use the `--out_dir` to point the code appropriately. You can also prompt the model with some text from a file, e.g. ```python sample.py --start=FILE:prompt.txt```.
 
-For an optional example of conditioning GPT-2 on a photo, see [image captioning](examples/image_caption.md).
+You can also [train GPT-2 to caption photos](examples/image_caption.md) by prepending a few learned embeddings to the text.
 
 ## efficiency notes
 

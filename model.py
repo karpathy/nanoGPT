@@ -172,19 +172,23 @@ class GPT(nn.Module):
             return 0
         if prefix.ndim != 3 or prefix.size(0) != idx.size(0) or prefix.size(2) != self.config.n_embd:
             raise ValueError("prefix must have shape (batch, prefix_length, n_embd)")
+        if not prefix.is_floating_point():
+            raise TypeError("prefix must contain floating-point embeddings")
         return prefix.size(1)
 
     def forward(self, idx, targets=None, prefix=None):
-        # Optional continuous prefix. Targets and logits still align with idx.
-        t = idx.size(1)
+        device = idx.device
+        b, t = idx.size()
         p = self._prefix_length(idx, prefix)
         if p + t > self.config.block_size:
             raise ValueError(f"Sequence length {p + t} exceeds block size {self.config.block_size}")
-        pos = torch.arange(p + t, dtype=torch.long, device=idx.device)
-        tok_emb = self.transformer.wte(idx)
+        pos = torch.arange(0, p + t, dtype=torch.long, device=device)
+
+        # The prefix takes positions, but only text tokens have targets.
+        tok_emb = self.transformer.wte(idx) # token embeddings of shape (b, t, n_embd)
         if p:
-            tok_emb = torch.cat((prefix, tok_emb), dim=1)
-        pos_emb = self.transformer.wpe(pos) # (p + t, n_embd)
+            tok_emb = torch.cat((prefix.to(tok_emb.dtype), tok_emb), dim=1)
+        pos_emb = self.transformer.wpe(pos) # position embeddings of shape (p + t, n_embd)
         x = self.transformer.drop(tok_emb + pos_emb)
         for block in self.transformer.h:
             x = block(x)
@@ -324,7 +328,7 @@ class GPT(nn.Module):
         if window < 1:
             raise ValueError("prefix must leave room for at least one text token")
         for _ in range(max_new_tokens):
-            idx_cond = idx[:, -window:]
+            idx_cond = idx if idx.size(1) <= window else idx[:, -window:]
             logits, _ = self(idx_cond, prefix=prefix)
             # pluck the logits at the final step and scale by desired temperature
             logits = logits[:, -1, :] / temperature
