@@ -202,6 +202,8 @@ python sample.py \
 
 If you'd like to sample from a model you trained, use the `--out_dir` to point the code appropriately. You can also prompt the model with some text from a file, e.g. ```python sample.py --start=FILE:prompt.txt```.
 
+You can also [train GPT-2 to caption photos](examples/image_caption.md) and then [ask it questions about them](examples/visual_qa.md). Both examples use the same image prefix.
+
 ## efficiency notes
 
 For simple model benchmarking and profiling, `bench.py` might be useful. It's identical to what happens in the meat of the training loop of `train.py`, but omits much of the other complexities.
