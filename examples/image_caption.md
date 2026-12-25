@@ -42,6 +42,10 @@ python -m examples.image_caption evaluate --cache test.pt --checkpoint projectio
 
 `matched` scores each caption with its own photo. `shifted` keeps the words fixed and substitutes the next photo, wrapping around at the end. If the model ignores the photos, the losses should be the same. Even a model that uses the photos can get details wrong.
 
+## Ask a question about a photo
+
+The [visual question answering example](visual_qa.md) starts from a caption checkpoint. It keeps the image prefix and trains the model to predict an answer after a question.
+
 ## Bring your own embeddings
 
 The GPT interface only needs a floating-point tensor of shape `(batch, prefix_length, n_embd)` on the same device as the text. The prefix takes up context positions and stays put as the text window slides.
